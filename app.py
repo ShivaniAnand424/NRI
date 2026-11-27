@@ -101,7 +101,7 @@ def inject_template_context():
         "site": SITE,
         "site_url": site_url,
         "canonical_url": f"{site_url}{request.path}",
-        "default_og_image": f"{site_url}{url_for('static', filename='images/nripmc-logo.jpg')}",
+        "default_og_image": f"{site_url}{url_for('static', filename='images/og-image.jpg')}",
     }
 
 
