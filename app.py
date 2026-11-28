@@ -29,6 +29,7 @@ from csrf import csrf_token, validate_csrf
 from database import get_db, init_app as init_database
 from notify import send_alert
 from property_data import PARTNER_LINE, PROPERTIES as PROPERTY_LISTINGS
+from seo_pages import seo_pages, SEO_PATHS
 from service_routes import service_pages
 
 load_dotenv()
@@ -494,6 +495,7 @@ def sitemap_xml():
         url_for("property_detail", slug=item["slug"])
         for item in PROPERTY_LISTINGS
     )
+    paths.extend(SEO_PATHS)
 
     base = _site_base()
     for path in paths:
@@ -507,6 +509,7 @@ def sitemap_xml():
 
 
 app.register_blueprint(service_pages)
+app.register_blueprint(seo_pages)
 
 
 if __name__ == "__main__":

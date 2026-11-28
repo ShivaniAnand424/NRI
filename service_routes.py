@@ -27,10 +27,13 @@ def service_detail(slug):
     if service is None:
         abort(404)
 
-    if session.get("user_id") is None:
-        return redirect(url_for("login", next=request.path))
-
+    # The page itself is public so Google can read and index it.
+    # Only submitting the enquiry form requires a login.
     if request.method == "POST":
+        if session.get("user_id") is None:
+            flash("Please log in to send a service enquiry.", "error")
+            return redirect(url_for("login", next=request.path))
+
         validate_csrf()
         fields = COMMON_FIELDS + service["fields"]
         responses = {}

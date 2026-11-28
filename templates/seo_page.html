@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  {% include 'partials/_head.html' %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/sections.css') }}">
+</head>
+
+<body id="top">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  {% include 'partials/_header.html' %}
+
+  <main id="main-content">
+    {% include 'partials/_flash.html' %}
+
+    <section class="page-hero" aria-labelledby="seo-title">
+      <div class="container">
+        <p class="eyebrow">NRIPMC, Nagpur</p>
+        <h1 id="seo-title">{{ page.h1 }}</h1>
+        <p class="page-lead">{{ page.intro }}</p>
+        <div class="hero-actions">
+          <a class="button button-gold" href="{{ url_for('index', _anchor='enquiry') }}">Send an enquiry</a>
+          <a class="button button-outline" href="tel:{{ site.phone_link }}">Call {{ site.phone_display }}</a>
+        </div>
+      </div>
+    </section>
+
+    {% for section in page.sections %}
+    <section class="section">
+      <div class="container">
+        <div class="section-heading">
+          <h2>{{ section.h }}</h2>
+        </div>
+        {% for para in section.p or [] %}<p>{{ para }}</p>{% endfor %}
+        {% if section.ul %}
+        <ul>
+          {% for item in section.ul %}<li>{{ item }}</li>{% endfor %}
+        </ul>
+        {% endif %}
+        {% if section.ol %}
+        <ol>
+          {% for item in section.ol %}<li>{{ item }}</li>{% endfor %}
+        </ol>
+        {% endif %}
+        {% if section.p_after %}<p>{{ section.p_after }}</p>{% endif %}
+      </div>
+    </section>
+    {% endfor %}
+
+    <section class="section" aria-labelledby="faq-title">
+      <div class="container">
+        <div class="section-heading">
+          <p class="eyebrow">Questions</p>
+          <h2 id="faq-title">Frequently asked questions</h2>
+        </div>
+        {% for question, answer in page.faqs %}
+        <h3>{{ question }}</h3>
+        <p>{{ answer }}</p>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="related-title">
+      <div class="container">
+        <div class="section-heading">
+          <h2 id="related-title">Related pages</h2>
+        </div>
+        <ul>
+          {% for label, href in page.related %}
+          <li><a href="{{ href }}">{{ label }}</a></li>
+          {% endfor %}
+        </ul>
+        <p>
+          Call <a href="tel:{{ site.phone_link }}">{{ site.phone_display }}</a> or message us on
+          <a href="https://wa.me/{{ site.whatsapp_number }}" rel="noopener noreferrer">WhatsApp</a>.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  {% include 'partials/_footer.html' %}
+</body>
+</html>

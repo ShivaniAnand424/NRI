@@ -1,0 +1,62 @@
+{# CHECK: change "base.html" and block names to match your layout.
+   Copy the first lines of templates/about.html. #}
+{% extends "base.html" %}
+
+{% block title %}{{ page.title }}{% endblock %}
+
+{% block content %}
+<section class="section" aria-labelledby="seo-title">
+  <div class="container">
+    <div class="section-heading">
+      <p class="eyebrow">NRIPMC, Nagpur</p>
+      <h1 id="seo-title">{{ page.h1 }}</h1>
+      <p>{{ page.intro }}</p>
+      <a class="button button-gold" href="{{ url_for('index', _anchor='enquiry') }}">Send an enquiry</a>
+    </div>
+  </div>
+</section>
+
+{% for s in page.sections %}
+<section class="section">
+  <div class="container">
+    <div class="section-heading">
+      <h2>{{ s.h }}</h2>
+      {% for para in s.p or [] %}<p>{{ para }}</p>{% endfor %}
+      {% if s.ul %}<ul>{% for i in s.ul %}<li>{{ i }}</li>{% endfor %}</ul>{% endif %}
+      {% if s.ol %}<ol>{% for i in s.ol %}<li>{{ i }}</li>{% endfor %}</ol>{% endif %}
+      {% if s.p_after %}<p>{{ s.p_after }}</p>{% endif %}
+    </div>
+  </div>
+</section>
+{% endfor %}
+
+<section class="section" aria-labelledby="faq-title">
+  <div class="container">
+    <div class="section-heading">
+      <p class="eyebrow">Questions</p>
+      <h2 id="faq-title">Frequently asked questions</h2>
+    </div>
+    {% for q, a in page.faqs %}
+    <h3>{{ q }}</h3>
+    <p>{{ a }}</p>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section" aria-labelledby="related-title">
+  <div class="container">
+    <div class="section-heading">
+      <h2 id="related-title">Related pages</h2>
+      <ul>
+        {% for label, href in page.related %}
+        <li><a href="{{ href }}">{{ label }}</a></li>
+        {% endfor %}
+      </ul>
+      <p>
+        Call <a href="tel:{{ site.phone_link }}">{{ site.phone_display }}</a> or message us on
+        <a href="https://wa.me/{{ site.whatsapp_number }}" rel="noopener">WhatsApp</a>.
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}
