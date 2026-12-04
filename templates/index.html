@@ -1,5 +1,5 @@
 {% set page_title = 'NRI Property Management in Nagpur | NRIPMC' %}
-{% set meta_description = 'NRI Property Management Company in Nagpur offers comprehensive property management services for NRI owners, including maintenance, repairs, legal documentation, and more.' %}
+{% set meta_description = 'NRIPMC helps NRIs and owners manage property in Nagpur: site visits, rental and tenant coordination, documentation guidance and clear updates.' %}
 
 <!doctype html>
 <html lang="en">
@@ -14,9 +14,21 @@
 
   <main id="main-content">
     {% include 'partials/_hero.html' %}
+
+    {# The page's only H1. If partials/_hero.html already has an <h1>, change
+       that one to <h2> or remove it, so the page keeps exactly one. #}
+    <section class="section" aria-labelledby="home-title">
+      <div class="container">
+        <div class="section-heading">
+          <h1 id="home-title">NRI property management in Nagpur, handled locally.</h1>
+          <p>Site visits, tenant coordination, documentation guidance and clear updates for owners in India and abroad.</p>
+        </div>
+      </div>
+    </section>
+
     {% include 'partials/_intro.html' %}
     {% include 'partials/_challenges.html' %}
-    {% include 'partials/_services.html' %}
+    {% include '_services_section.html' %}
     {% include 'partials/_nri_support.html' %}
     {% include 'partials/_property_preview.html' %}
     {% include 'partials/_nagpur.html' %}
@@ -25,9 +37,11 @@
     {% include 'partials/_testimonials.html' %}
     {% include 'partials/_about.html' %}
     {% include 'partials/_resources.html' %}
+    {% include '_home_seo_content.html' %}
     {% include 'partials/_site_visit.html' %}
     {% include 'partials/_enquiry_form.html' %}
     {% include 'partials/_final_cta.html' %}
+    {% include '_home_schema.html' %}
   </main>
 
   {% include 'partials/_footer.html' %}

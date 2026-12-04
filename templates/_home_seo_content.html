@@ -1,0 +1,104 @@
+{# Include in index.html, after the services section:
+   {% include "_home_seo_content.html" %}
+   CHECK: soften anything you do not offer as standard. #}
+
+<section class="section" id="who-we-serve" aria-labelledby="who-title">
+  <div class="container">
+    <div class="section-heading">
+      <p class="eyebrow">Who we help</p>
+      <h2 id="who-title">Property support for NRIs and owners in Nagpur</h2>
+      <p>
+        NRIPMC is a Nagpur-based property management company. We act as a local
+        point of contact for people who own property in Nagpur and cannot be
+        there themselves, and for local owners who want reliable follow-up.
+      </p>
+    </div>
+
+    <div class="service-grid">
+      <article class="service-card">
+        <h3>NRIs and overseas owners</h3>
+        <p>
+          Flats, houses and plots in Nagpur looked after while you live in the
+          USA, UK, Gulf, Canada or Australia. Visits, photos and clear updates.
+        </p>
+        <a href="{{ url_for('seo_pages.seo_nri_property_management_nagpur') }}">
+          NRI property management in Nagpur <span aria-hidden="true">→</span>
+        </a>
+      </article>
+
+      <article class="service-card">
+        <h3>Owners renting out property</h3>
+        <p>
+          Tenant coordination, agreement paperwork and follow-up for owners who
+          want their Nagpur property to earn rent without constant calls.
+        </p>
+        <a href="{{ url_for('seo_pages.seo_nri_rental_management') }}">
+          Rental management for NRIs <span aria-hidden="true">→</span>
+        </a>
+      </article>
+
+      <article class="service-card">
+        <h3>Vacant homes and plots</h3>
+        <p>
+          Regular inspections and maintenance coordination, so damp, leaks and
+          encroachment are found early rather than after months.
+        </p>
+        <a href="{{ url_for('seo_pages.seo_property_caretaking_nagpur') }}">
+          Caretaking and inspection <span aria-hidden="true">→</span>
+        </a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="areas" aria-labelledby="areas-title">
+  <div class="container">
+    <div class="section-heading">
+      <p class="eyebrow">Where we work</p>
+      <h2 id="areas-title">Nagpur first, with Maharashtra support</h2>
+      <p>
+        Nagpur is our home base. If you also own property in Alibaug, see
+        <a href="{{ url_for('seo_pages.seo_nri_property_management_alibaug') }}">NRI property management in Alibaug</a>.
+        For paperwork such as a power of attorney or tenant agreement, see our
+        <a href="{{ url_for('seo_pages.seo_nri_legal_support') }}">legal and documentation support for NRIs</a>.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="home-faq" aria-labelledby="home-faq-title">
+  <div class="container">
+    <div class="section-heading">
+      <p class="eyebrow">Questions</p>
+      <h2 id="home-faq-title">Common questions from NRIs</h2>
+    </div>
+
+    <h3>What does a property management company do for NRIs?</h3>
+    <p>
+      It gives you a local contact for your property: inspecting it, coordinating
+      tenants and repairs, following up on bills and organising documents, so
+      you do not need to travel for routine matters.
+    </p>
+
+    <h3>Is NRIPMC a law firm?</h3>
+    <p>
+      No. We coordinate property matters and paperwork. Legal advice and
+      drafting come from qualified advocates, and tax advice from chartered
+      accountants.
+    </p>
+
+    <h3>Can I manage my Nagpur property without visiting India?</h3>
+    <p>
+      Often yes. With a reliable local contact, a power of attorney where
+      needed, and regular reports, many routine matters can be handled from
+      abroad. The right setup depends on your property.
+    </p>
+
+    <h3>How do I get started?</h3>
+    <p>
+      Send an enquiry from this page, call
+      <a href="tel:{{ site.phone_link }}">{{ site.phone_display }}</a>, or message us on
+      <a href="https://wa.me/{{ site.whatsapp_number }}" rel="noopener">WhatsApp</a>.
+    </p>
+  </div>
+</section>

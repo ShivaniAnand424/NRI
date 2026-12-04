@@ -1,0 +1,23 @@
+{# Include once in index.html (anywhere inside the content block):
+   {% include "_home_schema.html" %}
+   CHECK: confirm address and postal code. Add "sameAs" only with your real
+   LinkedIn / Google Business Profile URLs. Do not add ratings or reviews
+   unless they are real and shown on the page. #}
+{% set schema = {
+  "@context": "https://schema.org",
+  "@type": "ProfessionalService",
+  "name": "NRI Property Management Company (NRIPMC)",
+  "url": site_url + "/",
+  "image": default_og_image,
+  "telephone": site.phone_display,
+  "description": "Property management and local coordination in Nagpur for NRIs and property owners.",
+  "areaServed": ["Nagpur", "Maharashtra"],
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "8, Shanti Niketan Building, Near Bank of India Besa Branch",
+    "addressLocality": "Nagpur",
+    "addressRegion": "Maharashtra",
+    "addressCountry": "IN"
+  }
+} %}
+<script type="application/ld+json">{{ schema|tojson }}</script>

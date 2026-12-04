@@ -162,8 +162,18 @@ def safe_next_url(target):
 
 
 @app.route("/")
+@app.route("/")
 def index():
-    return render_template("index.html", properties=PROPERTIES)
+    return render_template(
+        "index.html",
+        properties=PROPERTIES,
+        page_title="NRIPMC | NRI Property Management Company in Nagpur",
+        meta_description=(
+            "NRIPMC helps NRIs and owners manage property in Nagpur: site "
+            "visits, rental and tenant coordination, documentation guidance "
+            "and clear updates."
+        ),
+    )
 
 
 @app.route("/our-services")
