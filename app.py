@@ -21,6 +21,7 @@ from flask import (
 )
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
+from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from about import COMPANIES, LEADERS, STATS, TEAM, VALUES
@@ -28,12 +29,23 @@ from csrf import csrf_token, validate_csrf
 from database import get_db, init_app as init_database
 from notify import send_alert
 from property_data import PARTNER_LINE, PROPERTIES as PROPERTY_LISTINGS
+from seo_pages import seo_pages, SEO_PATHS
 from service_routes import service_pages
 
 load_dotenv()
 
 app = Flask(__name__)
+# Trust the web server / hosting proxy so request.url_root and request.scheme
+# are correct (https) when the site runs behind nginx, Render, etc.
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+
 app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
+if not os.environ.get("SECRET_KEY"):
+    app.logger.warning(
+        "SECRET_KEY is not set in .env. Logins will break when the site runs "
+        "with more than one worker. Set a long random SECRET_KEY before going live."
+    )
+
 Path(app.instance_path).mkdir(parents=True, exist_ok=True)
 app.config["DATABASE_URL"] = os.environ.get(
     "DATABASE_URL",
@@ -43,7 +55,15 @@ init_database(app)
 PRIVATE_FILES_DIR = Path(app.root_path) / "private_files"
 
 # Set SITE_URL to the public site origin in production, without a trailing slash.
+# Example: SITE_URL=https://www.nripmc.com
 SITE_URL = os.environ.get("SITE_URL", "").rstrip("/")
+
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    # Only mark the cookie "secure" when the public site is https (keeps local http working).
+    SESSION_COOKIE_SECURE=SITE_URL.startswith("https://"),
+)
 
 # Contact details used by the site-visit band and the property cards.
 SITE = {
@@ -53,6 +73,18 @@ SITE = {
     "phone2_link": "+917875006633",
     "whatsapp_number": "917875006655",  # digits only, with country code
 }
+
+# Service pages that exist at /services/<slug>. Add a slug here if you add a service.
+SERVICE_SLUGS = [
+    "property-management",
+    "buy-sell-assistance",
+    "rental-coordination",
+    "documentation-guidance",
+    "property-visits",
+    "tenant-coordination",
+    "site-condition-checks",
+    "local-assistance",
+]
 
 # Add only real, approved listings here (with the owner's/developer's permission).
 # Put the photo in static/images/properties/ and use its file name below.
@@ -74,8 +106,8 @@ PROPERTY_BY_SLUG = {item["slug"]: item for item in PROPERTY_LISTINGS}
 
 def _property_for_display(item):
     property_item = dict(item)
-    image_path = Path(app.static_folder) / item["image"]
-    property_item["has_image"] = image_path.is_file()
+    image = item.get("image")
+    property_item["has_image"] = bool(image) and (Path(app.static_folder) / image).is_file()
     return property_item
 
 
@@ -144,7 +176,7 @@ def sold_properties():
     properties = [
         _property_for_display(item)
         for item in PROPERTY_LISTINGS
-        if item["status"] == "sold"
+        if item.get("status") == "sold"
     ]
     return render_template(
         "properties.html",
@@ -164,7 +196,7 @@ def ongoing_properties():
     properties = [
         _property_for_display(item)
         for item in PROPERTY_LISTINGS
-        if item["status"] in ("sale", "ongoing")
+        if item.get("status") in ("sale", "ongoing")
     ]
     return render_template(
         "properties.html",
@@ -192,11 +224,11 @@ def property_detail(slug):
             documents.append(("Floor / Layout Plan", "layout"))
         if _private_property_file_exists(property_item.get("brochure_file")):
             documents.append(("Brochure", "brochure"))
-        for index, (label, relative_path) in enumerate(
+        for position, (label, relative_path) in enumerate(
             property_item.get("extra_files", [])
         ):
             if _private_property_file_exists(relative_path):
-                documents.append((label, f"extra-{index}"))
+                documents.append((label, f"extra-{position}"))
 
     seo_image = None
     if property_item["has_image"]:
@@ -236,8 +268,8 @@ def property_file(slug, name):
         relative_path = property_item.get("brochure_file")
     elif name.startswith("extra-") and name[6:].isdigit():
         extra_files = property_item.get("extra_files", [])
-        index = int(name[6:])
-        relative_path = extra_files[index][1] if index < len(extra_files) else None
+        position = int(name[6:])
+        relative_path = extra_files[position][1] if position < len(extra_files) else None
     else:
         relative_path = None
 
@@ -301,10 +333,10 @@ def register():
     if request.method == "POST":
         validate_csrf()
         form = {
-            "full_name": request.form.get("full_name", "").strip(),
-            "email": request.form.get("email", "").strip(),
-            "phone": request.form.get("phone", "").strip(),
-            "country": request.form.get("country", "").strip(),
+            "full_name": request.form.get("full_name", "").strip()[:120],
+            "email": request.form.get("email", "").strip()[:200],
+            "phone": request.form.get("phone", "").strip()[:40],
+            "country": request.form.get("country", "").strip()[:80],
         }
         password = request.form.get("password", "")
         confirm_password = request.form.get("confirm_password", "")
@@ -318,10 +350,12 @@ def register():
         else:
             db = get_db()
             try:
-                cursor = db.execute(
+                # RETURNING id works on SQLite (3.35+) and PostgreSQL.
+                result = db.execute(
                     text("""
                     INSERT INTO users (full_name, email, phone, country, password_hash)
                     VALUES (:full_name, :email, :phone, :country, :password_hash)
+                    RETURNING id
                     """),
                     {
                         "full_name": form["full_name"],
@@ -331,13 +365,14 @@ def register():
                         "password_hash": generate_password_hash(password),
                     },
                 )
+                new_user_id = result.scalar_one()
                 db.commit()
             except IntegrityError:
                 db.rollback()
                 flash("An account with that email address already exists.", "error")
             else:
                 session.clear()
-                session["user_id"] = cursor.lastrowid
+                session["user_id"] = new_user_id
                 send_alert(
                     f"New NRIPMC account: {form['full_name']}",
                     "A new customer registered on the website.\n\n"
@@ -422,19 +457,22 @@ def submit_enquiry():
     )
 
 
-# Keep crawler-facing files generated by the app so they work on Render.
+# Crawler-facing files, generated by the app so they work on any host.
 @app.route("/robots.txt")
 def robots_txt():
     lines = [
         "User-agent: *",
         "Allow: /",
+        # Private or action pages that should not appear in search results.
         "Disallow: /account",
         "Disallow: /login",
         "Disallow: /logout",
         "Disallow: /register",
-        "Disallow: /services/",
         "Disallow: /submit-enquiry",
         "Disallow: /properties/*/file/",
+        # NOTE: /services/ is intentionally NOT blocked - those pages are what
+        # should rank for searches like "property management Nagpur".
+        "",
         f"Sitemap: {_site_base()}/sitemap.xml",
     ]
     return Response("\n".join(lines) + "\n", mimetype="text/plain")
@@ -452,10 +490,12 @@ def sitemap_xml():
         url_for("sold_properties"),
         url_for("ongoing_properties"),
     ]
+    paths.extend(f"/services/{slug}" for slug in SERVICE_SLUGS)
     paths.extend(
         url_for("property_detail", slug=item["slug"])
         for item in PROPERTY_LISTINGS
     )
+    paths.extend(SEO_PATHS)
 
     base = _site_base()
     for path in paths:
@@ -469,6 +509,7 @@ def sitemap_xml():
 
 
 app.register_blueprint(service_pages)
+app.register_blueprint(seo_pages)
 
 
 if __name__ == "__main__":

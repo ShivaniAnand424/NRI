@@ -1,0 +1,608 @@
+/* ongoing.css - Ongoing / Sold property pages.
+   Self-contained: every class starts with "og-" and uses your site variables
+   from base.css, so it cannot clash with any other CSS. */
+
+/* ---------- hero ---------- */
+.og-hero {
+  padding-block: 72px 0;
+  background: var(--mist);
+}
+
+.og-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(280px, 1fr);
+  gap: 48px;
+  align-items: end;
+}
+
+.og-hero h1 {
+  margin-bottom: 16px;
+  font-size: clamp(2.4rem, 4.6vw, 3.9rem);
+}
+
+.og-hero-text {
+  max-width: 60ch;
+}
+
+.og-trust {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0 0 0 22px;
+  border-left: 3px solid var(--gold);
+  list-style: none;
+}
+
+.og-trust li {
+  color: var(--ink);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+/* ---------- tabs ---------- */
+.og-tabs {
+  display: flex;
+  gap: 34px;
+  margin-top: 44px;
+  border-bottom: 1px solid var(--line);
+}
+
+.og-tabs a {
+  position: relative;
+  padding: 14px 0;
+  color: #3b4658;
+  font-size: 0.95rem;
+  font-weight: 600;
+  transition: color 180ms ease;
+}
+
+.og-tabs a:hover {
+  color: #8e6c2b;
+}
+
+.og-tabs a.is-active {
+  color: var(--navy);
+}
+
+.og-tabs a.is-active::after {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 3px;
+  background: var(--gold);
+  content: "";
+}
+
+/* ---------- list ---------- */
+.og-list {
+  padding-block: 48px 72px;
+}
+
+.og-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 30px;
+}
+
+.og-filters-label {
+  margin-right: 6px;
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.og-chip {
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--white);
+  color: var(--navy);
+  cursor: pointer;
+  font-size: 0.86rem;
+  font-weight: 600;
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+
+.og-chip:hover {
+  border-color: var(--navy);
+}
+
+.og-chip.is-active {
+  border-color: var(--navy);
+  background: var(--navy);
+  color: var(--white);
+}
+
+.og-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 30px;
+}
+
+.og-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  background: var(--white);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.og-card[hidden] {
+  display: none;
+}
+
+.og-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow);
+}
+
+.og-media {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  background: var(--mist);
+}
+
+.og-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 400ms ease;
+}
+
+.og-card:hover .og-media img {
+  transform: scale(1.03);
+}
+
+.og-media-lg {
+  margin-bottom: 30px;
+  aspect-ratio: 16 / 10;
+}
+
+.og-card:hover .og-media-lg img {
+  transform: none;
+}
+
+.og-placeholder {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  padding: 20px;
+  place-items: center;
+  background: linear-gradient(135deg, var(--navy), var(--navy-light));
+  color: var(--gold-light);
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.6rem;
+  text-align: center;
+}
+
+.og-badge {
+  position: absolute;
+  z-index: 2;
+  top: 14px;
+  left: 14px;
+  padding: 7px 12px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.og-badge-ongoing {
+  background: var(--gold);
+  color: var(--navy);
+}
+
+.og-badge-sold {
+  background: var(--navy);
+  color: var(--gold-light);
+}
+
+.is-sold img {
+  filter: grayscale(0.8) brightness(0.93);
+}
+
+.is-sold .og-media::after,
+.og-media.is-sold::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(11, 29, 58, 0.5), rgba(11, 29, 58, 0.04));
+  content: "";
+  pointer-events: none;
+}
+
+.og-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 26px;
+}
+
+.og-type {
+  margin-bottom: 8px;
+  color: var(--navy-light);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.og-title {
+  margin-bottom: 6px;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.6rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.og-title a:hover {
+  color: #8e6c2b;
+}
+
+.og-loc {
+  font-size: 0.92rem;
+}
+
+.og-summary {
+  margin-top: 12px;
+  font-size: 0.92rem;
+}
+
+.og-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 14px 18px;
+  margin: 20px 0;
+  padding: 16px 0;
+  border-block: 1px solid var(--line);
+}
+
+.og-facts dt {
+  color: var(--muted);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.og-facts dd {
+  margin: 2px 0 0;
+  color: var(--navy);
+  font-size: 0.93rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.og-price {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.og-price span {
+  color: var(--muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.og-price strong {
+  color: var(--navy);
+  font-size: 1.05rem;
+}
+
+.og-price-hint {
+  font-size: 0.82rem;
+}
+
+.og-price-hint a,
+.og-small a {
+  color: var(--navy);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--gold);
+  text-underline-offset: 3px;
+}
+
+.og-note {
+  font-size: 0.88rem;
+}
+
+.og-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 20px;
+}
+
+.og-actions .button {
+  flex: 1 1 140px;
+}
+
+.og-empty {
+  max-width: 580px;
+  margin-inline: auto;
+  padding: 56px 28px;
+  background: var(--mist);
+  text-align: center;
+}
+
+.og-empty h2 {
+  font-size: 2rem;
+}
+
+.og-empty .button {
+  margin-top: 22px;
+}
+
+/* ---------- bottom call-to-action band ---------- */
+.og-cta {
+  padding-block: 64px;
+  background: var(--navy);
+}
+
+.og-cta-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+}
+
+.og-cta h2 {
+  margin-bottom: 10px;
+  color: var(--white);
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
+}
+
+.og-cta p {
+  max-width: 52ch;
+  color: #c9d3e3;
+}
+
+.og-cta .button-outline {
+  border-color: rgba(255, 255, 255, 0.58);
+  background: transparent;
+  color: var(--white);
+}
+
+.og-cta .button-outline:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.og-cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* ---------- detail page ---------- */
+.og-back {
+  display: inline-block;
+  margin-bottom: 26px;
+  color: var(--navy-light);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.og-back:hover {
+  color: #8e6c2b;
+}
+
+.og-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr);
+  gap: 48px;
+  align-items: start;
+}
+
+.og-detail-main h1 {
+  margin-bottom: 8px;
+  font-size: clamp(2.2rem, 4vw, 3.3rem);
+}
+
+.og-lead {
+  max-width: 62ch;
+  margin-top: 18px;
+}
+
+.og-facts-lg {
+  margin-top: 26px;
+}
+
+.og-h2 {
+  margin: 40px 0 14px;
+  font-size: 1.7rem;
+}
+
+.og-bullets {
+  margin: 0;
+  padding-left: 20px;
+  color: var(--muted);
+}
+
+.og-bullets li {
+  margin-bottom: 6px;
+  padding-left: 4px;
+}
+
+.og-bullets li::marker {
+  color: var(--gold);
+}
+
+.og-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.og-chips li {
+  padding: 7px 14px;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 0.86rem;
+}
+
+.og-note-box {
+  margin-top: 34px;
+  padding: 16px 20px;
+  border-left: 3px solid var(--gold);
+  background: var(--cream);
+}
+
+.og-note-box strong {
+  color: var(--navy);
+}
+
+.og-side {
+  position: sticky;
+  top: 24px;
+}
+
+.og-panel {
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--gold);
+  background: var(--white);
+  box-shadow: var(--shadow);
+}
+
+.og-panel h3 {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.6rem;
+  font-weight: 500;
+}
+
+.og-panel-text {
+  font-size: 0.93rem;
+}
+
+.og-pricebox {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 18px 0;
+  padding: 14px 16px;
+  background: var(--mist);
+}
+
+.og-pricebox span {
+  color: var(--muted);
+  font-size: 0.74rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.og-pricebox strong {
+  color: var(--navy);
+  font-size: 1.1rem;
+}
+
+.og-stack {
+  display: grid;
+  gap: 10px;
+}
+
+.og-divider {
+  margin: 24px 0 14px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  color: var(--navy);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.og-dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px 16px;
+  margin: 0 0 18px;
+  font-size: 0.9rem;
+}
+
+.og-dl dt {
+  color: var(--muted);
+}
+
+.og-dl dd {
+  margin: 0;
+  color: var(--navy);
+  font-weight: 600;
+}
+
+.og-files {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.og-files li {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.og-files a {
+  color: var(--navy);
+  font-weight: 600;
+}
+
+.og-files a:hover {
+  color: #8e6c2b;
+}
+
+.og-video {
+  position: relative;
+  margin-bottom: 18px;
+  padding-top: 56.25%;
+}
+
+.og-video iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.og-small {
+  margin-top: 16px;
+  font-size: 0.86rem;
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .og-hero {
+    padding-block: 52px 0;
+  }
+
+  .og-hero-grid,
+  .og-detail {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .og-side {
+    position: static;
+  }
+
+  .og-tabs {
+    margin-top: 32px;
+  }
+}
