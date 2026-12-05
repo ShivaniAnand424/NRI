@@ -164,6 +164,11 @@ def safe_next_url(target):
         return None
     return target
 
+@app.route("/favicon.ico")
+def favicon():
+    return send_from_directory(
+        Path(app.static_folder) / "images", "favicon.png", mimetype="image/png"
+    )
 
 @app.route("/healthz")
 def healthz():
