@@ -42,7 +42,7 @@ app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
 if not os.environ.get("SECRET_KEY"):
     app.logger.warning(
-        "SECRET_KEY is not set in .env. Logins will break when the site runs "
+        "SECRET_KEY is not set. Logins will break when the site runs "
         "with more than one worker. Set a long random SECRET_KEY before going live."
     )
 
@@ -131,10 +131,14 @@ def inject_template_context():
     user_id = session.get("user_id")
     current_user = None
     if user_id is not None:
-        current_user = get_db().execute(
-            text("SELECT id, full_name, email FROM users WHERE id = :user_id"),
-            {"user_id": user_id},
-        ).mappings().first()
+        try:
+            current_user = get_db().execute(
+                text("SELECT id, full_name, email FROM users WHERE id = :user_id"),
+                {"user_id": user_id},
+            ).mappings().first()
+        except Exception:
+            # A database hiccup should not take down every page.
+            app.logger.exception("Could not load the current user")
     site_url = _site_base()
     return {
         "csrf_token": csrf_token,
@@ -161,7 +165,12 @@ def safe_next_url(target):
     return target
 
 
-@app.route("/")
+@app.route("/healthz")
+def healthz():
+    # Lightweight check for Render (does not touch the database).
+    return Response("ok", mimetype="text/plain")
+
+
 @app.route("/")
 def index():
     return render_template(
@@ -360,12 +369,11 @@ def register():
         else:
             db = get_db()
             try:
-                # RETURNING id works on SQLite (3.35+) and PostgreSQL.
+                # lastrowid works on MySQL and SQLite (RETURNING does not work on MySQL).
                 result = db.execute(
                     text("""
                     INSERT INTO users (full_name, email, phone, country, password_hash)
                     VALUES (:full_name, :email, :phone, :country, :password_hash)
-                    RETURNING id
                     """),
                     {
                         "full_name": form["full_name"],
@@ -375,7 +383,7 @@ def register():
                         "password_hash": generate_password_hash(password),
                     },
                 )
-                new_user_id = result.scalar_one()
+                new_user_id = result.lastrowid
                 db.commit()
             except IntegrityError:
                 db.rollback()

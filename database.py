@@ -144,7 +144,7 @@ def init_app(app):
     options = {"pool_pre_ping": True, "pool_recycle": 280}
 
     if url.get_backend_name() == "mysql":
-        options["connect_args"] = {"ssl": _ssl_config()}
+        options["connect_args"] = {"ssl": _ssl_config(), "connect_timeout": 10}
         schema = MYSQL_SCHEMA
     else:
         schema = SQLITE_SCHEMA
@@ -152,9 +152,16 @@ def init_app(app):
     engine = create_engine(url, **options)
     app.extensions["db_engine"] = engine
 
-    with engine.begin() as conn:
-        for statement in schema:
-            conn.execute(text(statement))
+    try:
+        with engine.begin() as conn:
+            for statement in schema:
+                conn.execute(text(statement))
+    except Exception:
+        # Do not crash the whole site at startup; the real error shows in Render Logs.
+        app.logger.exception(
+            "Could not connect to the database or create tables. Check DB_HOST, "
+            "DB_PORT, DB_USER, DB_PASSWORD, DB_NAME and the Aiven allowed-IP list."
+        )
 
 
 def get_db():

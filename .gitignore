@@ -14,3 +14,8 @@ credentials/
 *.p12
 *.pfx
 service-account*.json
+instance/
+*.sqlite3
+database.db
+venv/
+.venv/
